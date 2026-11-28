@@ -3,304 +3,91 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090909">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gold Liquidity Hunter</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#090909;color:#eee;font-family:Arial,sans-serif;padding:16px}
-header{text-align:center;padding:20px 5px}
-h1{color:#d5ad45;font-size:25px}
-.sub{color:#999;font-size:12px}
-.card{background:#171717;border:1px solid #38302a;border-radius:12px;padding:16px;margin:12px 0}
-h3{color:#d5ad45;margin-top:0}
-label{display:block;color:#aaa;margin:12px 0 6px;font-size:13px}
-select,input,button{width:100%;padding:13px;border-radius:7px;border:1px solid #555;background:#222;color:white;font-size:15px}
-button{background:#b58b32;color:#090909;font-weight:bold;border:0;margin-top:14px}
-.status{color:#ffbd52;font-size:13px}
-.signal{text-align:center;font-size:25px;font-weight:bold;padding:18px}
-.buy{color:#20d58b}
-.sell{color:#ff5e5e}
-.wait{color:#e0b64b}
-.small{font-size:12px;color:#999;line-height:1.6}
+body {
+  background:#080808;
+  color:#f5c542;
+  font-family:Arial,sans-serif;
+  text-align:center;
+  padding:15px;
+}
+h1 {color:#f5c542;}
+.panel {
+  background:#171717;
+  border:1px solid #a47b16;
+  border-radius:12px;
+  padding:18px;
+  margin:15px auto;
+  max-width:500px;
+}
+.value {font-size:22px;font-weight:bold;}
+.buy {color:#00df83;}
+.sell {color:#ff5555;}
+.warning {color:#ffbd45;}
+button {
+  background:#d6a927;
+  color:#080808;
+  border:0;
+  border-radius:8px;
+  padding:12px 20px;
+  font-weight:bold;
+}
+small {color:#aaa;}
 </style>
 </head>
 <body>
 
-<header>
-<h1>GOLD LIQUIDITY HUNTER</h1>
-<div class="sub">ANDROID EDITION • XAUUSD • SIGNAL ENGINE</div>
-</header>
+<h1>🥇 GOLD LIQUIDITY HUNTER</h1>
+<p>XAUUSD Trading Assistant</p>
 
-<div class="card">
-<h3>MARKET CONNECTION</h3>
-<div id="connection" class="status">Not connected</div>
-
-<label>Gold market symbol</label>
-<input id="symbol" value="frxXAUUSD">
-
-<label>Timeframe</label>
-<select id="timeframe">
-<option value="60">M1</option>
-<option value="300" selected>M5</option>
-</select>
-
-<button onclick="connectMarket()">CONNECT TO MARKET</button>
+<div class="panel">
+<h2>MARKET STATUS</h2>
+<p id="market">Waiting for market data</p>
+<p id="price" class="value">Price unavailable</p>
 </div>
 
-<div class="card">
-<h3>LIVE GOLD PRICE</h3>
-<div id="price" class="signal wait">Waiting for data...</div>
-<div class="small">Market: <span id="market">XAUUSD</span></div>
+<div class="panel">
+<h2>EARLY WARNING</h2>
+<p id="warning" class="warning">Waiting for price data</p>
 </div>
 
-<div class="card">
-<h3>EARLY WARNING</h3>
-<div id="warning" class="signal wait">WAITING</div>
-<div id="warningReason" class="small">Waiting for liquidity sweep.</div>
+<div class="panel">
+<h2>CONFIRMED SIGNAL</h2>
+<p id="signal" class="value">NO SIGNAL</p>
+<p id="reason">Market data not connected</p>
 </div>
 
-<div class="card">
-<h3>CONFIRMED SIGNAL</h3>
-<div id="signal" class="signal wait">NO SIGNAL</div>
-<div id="reason" class="small">Waiting for confirmation.</div>
+<div class="panel">
+<h2>LIQUIDITY SWEEP</h2>
+<p id="sweep">Waiting for candle data</p>
 </div>
 
-<div class="card">
-<h3>MARKET STRUCTURE CHECKLIST</h3>
-<div id="sweep">Liquidity sweep: Waiting</div>
-<div id="fvg">Fair Value Gap: Waiting</div>
-<div id="trend">Trend confirmation: Waiting</div>
-<div id="updated" class="small">Last update: --</div>
+<div class="panel">
+<h2>FAIR VALUE GAP</h2>
+<p id="fvg">Waiting for candle data</p>
 </div>
 
-<div class="card">
-<h3>RISK MANAGEMENT</h3>
-<div class="small">
-Risk per trade: $5.00<br>
-Trade mode: SIGNALS ONLY<br>
-Automatic execution: DISABLED<br>
-Always verify stop loss and take profit before entering a trade.
-</div>
+<div class="panel">
+<h2>RISK MANAGEMENT</h2>
+<p>Risk per trade: $5.00</p>
+<p>Maximum trades: 1 at a time</p>
+<p>Demo testing recommended</p>
 </div>
 
-<div class="card">
-<h3>IMPORTANT</h3>
-<div class="small">
-This is an experimental technical-analysis tool.
-Signals are not guaranteed to be profitable.
-Test on a demo account first. No trades are placed automatically.
+<div class="panel">
+<h2>ENGINE STATUS</h2>
+<p id="engine">Signal engine not connected</p>
+<button onclick="alert('Connect a live XAUUSD price feed to activate signals.')">CHECK ENGINE</button>
 </div>
-</div>
+
+<small>Signals are not financial advice. No automatic trades are executed.</small>
 
 <script>
-let ws=null;
-let candles=[];
-
-const $=id=>document.getElementById(id);
-
-function status(message){
-$("connection").textContent=message;
-}
-
-function connectMarket(){
-if(ws) ws.close();
-
-candles=[];
-$("price").textContent="Connecting...";
-$("signal").textContent="NO SIGNAL";
-$("warning").textContent="WAITING";
-
-status("Connecting to Deriv market data...");
-
-try{
-ws=new WebSocket(
-"wss://api.derivws.com/trading/v1/options/ws/public"
-);
-
-ws.onopen=()=>{
-status("Connected. Checking market symbol...");
-ws.send(JSON.stringify({
-active_symbols:"brief",
-req_id:1
-}));
-};
-
-ws.onmessage=event=>{
-const data=JSON.parse(event.data);
-
-if(data.error){
-status("Error: "+data.error.message);
-return;
-}
-
-if(data.msg_type==="active_symbols"){
-const symbols=data.active_symbols||[];
-
-const found=symbols.find(s=>
-String(s.symbol).toUpperCase().includes("XAUUSD")
-)||symbols.find(s=>
-String(s.display_name).toLowerCase().includes("gold")
-);
-
-if(found){
-$("symbol").value=found.symbol;
-$("market").textContent=found.display_name;
-}
-
-loadCandles();
-}
-
-if(data.msg_type==="candles"){
-candles=data.candles||[];
-if(candles.length) analyze();
-}
-
-if(data.msg_type==="ohlc"){
-const c=data.ohlc;
-if(c){
-const index=candles.findIndex(x=>x.epoch===c.open_time);
-const candle={
-epoch:c.open_time,
-open:Number(c.open),
-high:Number(c.high),
-low:Number(c.low),
-close:Number(c.close)
-};
-
-if(index>=0)candles[index]=candle;
-else candles.push(candle);
-
-candles=candles.slice(-120);
-analyze();
-}
-}
-};
-
-ws.onerror=()=>{
-status("Connection problem. Please retry.");
-};
-
-ws.onclose=()=>{
-status("Disconnected");
-};
-}catch(error){
-status("Unable to connect: "+error.message);
-}
-}
-
-function loadCandles(){
-if(!ws||ws.readyState!==1)return;
-
-candles=[];
-const symbol=$("symbol").value.trim();
-const timeframe=Number($("timeframe").value);
-
-if(!symbol){
-status("Enter a valid market symbol.");
-return;
-}
-
-status("Loading "+symbol+" candles...");
-
-ws.send(JSON.stringify({
-ticks_history:symbol,
-count:120,
-end:"latest",
-style:"candles",
-granularity:timeframe,
-subscribe:1,
-req_id:2
-}));
-}
-
-function average(values){
-return values.reduce((a,b)=>a+b,0)/values.length;
-}
-
-function analyze(){
-if(candles.length<25)return;
-
-const c=candles;
-const last=c[c.length-2];
-const previous=c.slice(-13,-2);
-
-const priorHigh=Math.max(...previous.map(x=>Number(x.high)));
-const priorLow=Math.min(...previous.map(x=>Number(x.low)));
-
-const bullishSweep=
-Number(last.low)<priorLow &&
-Number(last.close)>priorLow;
-
-const bearishSweep=
-Number(last.high)>priorHigh &&
-Number(last.close)<priorHigh;
-
-const recent=c.slice(-25,-1);
-const ema=average(recent.slice(-20).map(x=>Number(x.close)));
-
-const trendBuy=Number(last.close)>ema;
-const trendSell=Number(last.close)<ema;
-
-const a=c[c.length-4];
-const d=c[c.length-2];
-
-const bullishFVG=Number(d.low)>Number(a.high);
-const bearishFVG=Number(d.high)<Number(a.low);
-
-const buyConfirm=bullishSweep&&bullishFVG&&trendBuy;
-const sellConfirm=bearishSweep&&bearishFVG&&trendSell;
-
-$("price").textContent=Number(c[c.length-1].close).toFixed(2);
-$("updated").textContent="Last update: "+new Date().toLocaleTimeString();
-
-$("sweep").textContent=
-"Liquidity sweep: "+
-(bullishSweep?"Bullish sweep":
-bearishSweep?"Bearish sweep":"Not detected");
-
-$("fvg").textContent=
-"Fair Value Gap: "+
-(bullishFVG?"Bullish FVG":
-bearishFVG?"Bearish FVG":"Not detected");
-
-$("trend").textContent=
-"Trend confirmation: "+
-(trendBuy?"Bullish":
-trendSell?"Bearish":"Neutral");
-
-$("warning").className="signal wait";
-$("warningReason").textContent="No early warning detected.";
-
-if(bullishSweep){
-$("warning").textContent="EARLY BUY WARNING";
-$("warning").className="signal buy";
-$("warningReason").textContent="Price swept previous lows and recovered.";
-}else if(bearishSweep){
-$("warning").textContent="EARLY SELL WARNING";
-$("warning").className="signal sell";
-$("warningReason").textContent="Price swept previous highs and fell back.";
-}
-
-$("signal").className="signal wait";
-
-if(buyConfirm){
-$("signal").textContent="CONFIRMED BUY";
-$("signal").className="signal buy";
-$("reason").textContent="Bullish liquidity sweep + FVG + trend confirmation.";
-}else if(sellConfirm){
-$("signal").textContent="CONFIRMED SELL";
-$("signal").className="signal sell";
-$("reason").textContent="Bearish liquidity sweep + FVG + trend confirmation.";
-}else{
-$("signal").textContent="NO CONFIRMED SIGNAL";
-$("reason").textContent="Waiting for all confirmation conditions.";
-}
-}
-
-$("timeframe").addEventListener("change",()=>{
-if(ws&&ws.readyState===1)loadCandles();
-});
+document.getElementById("engine").textContent =
+"Dashboard loaded - price feed required";
 </script>
+
 </body>
 </html>
