@@ -1,1 +1,11 @@
-{"name":"Gold Liquidity Hunter","short_name":"Gold Hunter","start_url":"./index.html","display":"standalone","background_color":"#090909","theme_color":"#090909","description":"XAUUSD trading assistant prototype"}
+{
+  "name": "Gold Liquidity Hunter",
+  "short_name": "Gold Hunter",
+  "description": "XAUUSD liquidity and trading signal assistant",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#080808",
+  "theme_color": "#D4AF37",
+  "orientation": "portrait",
+  "icons": []
+}
