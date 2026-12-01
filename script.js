@@ -26,7 +26,11 @@ function connectDeriv() {
   socket.onopen = () => {
     connected = true;
     display("market", "Connected - loading XAUUSD candles");
-
+    
+socket.send(JSON.stringify({
+    active_symbols: "brief",
+    product_type: "basic"
+}));
     [60, 300].forEach(granularity => {
       socket.send(JSON.stringify({
         ticks_history: SYMBOL,
