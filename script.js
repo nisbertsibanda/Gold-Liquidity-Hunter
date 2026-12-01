@@ -52,6 +52,15 @@ console.log("DERIV RESPONSE:", data);
     display("market", "DERIV ERROR: " + data.error.message);
     display("engine", "Check Deriv symbol or connection");
     return;
+    if (data.active_symbols) {
+    const gold = data.active_symbols.filter(s =>
+        s.symbol.includes("XAU") ||
+        s.display_name.toLowerCase().includes("gold")
+    );
+
+    display("market", "Gold symbols found: " +
+        gold.map(s => s.symbol).join(", "));
+    }
 }  if (data.candles) {
       const interval = Number(data.echo_req.granularity);
       if (candles[interval]) {
