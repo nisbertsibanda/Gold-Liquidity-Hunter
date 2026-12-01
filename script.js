@@ -80,12 +80,18 @@ function connectDeriv() {
     socket.close();
   };
 
-  socket.onclose = () => {
+  socket.onclose = (event) => {
     connected = false;
-    display("market", "Disconnected - reconnecting...");
-    reconnectTimer = setTimeout(connectDeriv, 5000);
-  };
-}
+
+    display(
+        "market",
+        "Disconnected. Code: " + event.code +
+        " Reason: " + (event.reason || "Not provided")
+    );
+
+    reconnectTimer = setTimeout(connectDeriv, 10000);
+};
+
 
 function detectSweep(data) {
   if (data.length < 12) return null;
