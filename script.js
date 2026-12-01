@@ -41,7 +41,8 @@ function connectDeriv() {
 
   socket.onmessage = event => {
     const data = JSON.parse(event.data);
-
+console.log("DERIV RESPONSE:", data);
+if (data.error) console.log("DERIV ERROR:", data.error);
     if (data.error) {
       display("market", "Feed error: " + data.error.message);
       display("engine", "Price feed error - check symbol or connection");
