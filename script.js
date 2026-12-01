@@ -42,14 +42,13 @@ function connectDeriv() {
   socket.onmessage = event => {
     const data = JSON.parse(event.data);
 console.log("DERIV RESPONSE:", data);
-if (data.error) console.log("DERIV ERROR:", data.error);
-    if (data.error) {
-      display("market", "Feed error: " + data.error.message);
-      display("engine", "Price feed error - check symbol or connection");
-      return;
-    }
 
-    if (data.candles) {
+
+  if (data.error) {
+    display("market", "DERIV ERROR: " + data.error.message);
+    display("engine", "Check Deriv symbol or connection");
+    return;
+}  if (data.candles) {
       const interval = Number(data.echo_req.granularity);
       if (candles[interval]) {
         candles[interval] = data.candles;
