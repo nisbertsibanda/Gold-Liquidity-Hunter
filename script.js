@@ -52,10 +52,9 @@ function connectDeriv() {
     }, 30000);
 
     socket.send(JSON.stringify({
-      active_symbols: "brief",
-      product_type: "basic"
-    }));
-  };
+      socket.send(JSON.stringify({
+  active_symbols: "brief"
+}));
 
   socket.onmessage = event => {
     let data;
