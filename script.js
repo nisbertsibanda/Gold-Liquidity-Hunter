@@ -5,7 +5,7 @@
 
 const APP_ID = 1089;
 const SOCKET_URL =
-  "wss://api.derivws.com/trading/v1/options/ws/public";
+  `wss://ws.derivws.com/websockets/v3?app_id=${APP_ID}`;
 
 let SYMBOL = "frxXAUUSD";
 let socket = null;
